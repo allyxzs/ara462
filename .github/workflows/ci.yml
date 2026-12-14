@@ -1,0 +1,23 @@
+name: ARA 462 Âncora CI
+on: [push, pull_request]
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Vet e testes
+        run: |
+          go vet ./...
+          go test ./... -count=1 -v
+      - name: Demo determinística
+        run: |
+          chmod +x bin/ara462
+          ./bin/ara462 demo
+          ./bin/ara462 scan exemplos/site
+      - name: Gráfico byte a byte
+        run: |
+          ./bin/ara462 grafico /tmp/ara462-grafico.svg
+          diff assets/grafico.svg /tmp/ara462-grafico.svg
